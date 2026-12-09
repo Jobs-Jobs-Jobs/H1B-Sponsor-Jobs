@@ -260,16 +260,20 @@ def collect(now):
 
 INTRO = """# Internships and new-grad jobs at H-1B sponsors
 
-Open internships and entry-level jobs in the United States at employers that have had H-1B
-petitions approved by USCIS in the last five fiscal years. Rebuilt every day from the employers'
-own career sites.
+Open internships and entry-level jobs in the United States at employers with a record of
+H-1B sponsorship: USCIS approved H-1B petitions for each of them between fiscal years 2019 and
+2023, the latest years in its published bulk files. Rebuilt every day from the employers' own
+career sites.
 
 **Updated {day}** · {n_tech} tech internships · {n_grad} entry-level tech jobs · [{n_other} internships in other fields](INTERNSHIPS-OTHER-FIELDS.md)
 
 ## How to read it
 
-- **Why these employers.** Every company here has sponsored H-1B workers recently. That is a
+- **Why these employers.** Every company here has sponsored H-1B workers before. That is a
   record of the employer, not a promise for the role: read the posting for its own visa wording.
+- **Not every sponsor is here.** An employer is included only when the name on its USCIS filings
+  matches its careers site, so some large sponsors that file under a different legal name are
+  missing.
 - **Apply** opens the posting on the employer's own site. **Auto-apply** opens the same job on
   [JobsJobsJobs](https://jobsjobsjobs.app/?{tag}), which can fill in the employer's form for you.
 - **Age** is how long ago the posting was first seen. Rows are newest first, and postings older
@@ -294,13 +298,13 @@ Roles marked junior or new-grad that ask for two years of experience or less.
 
 ---
 
-Maintained by [JobsJobsJobs]({site}/?{tag}). Sponsor history comes from USCIS H-1B employer data.
+Maintained by [JobsJobsJobs]({site}/?{tag}). Sponsor history comes from the USCIS H-1B Employer Data Hub files for fiscal years 2019 to 2023.
 """
 
 OTHER = """# Internships in other fields at H-1B sponsors
 
-Open internships in the United States outside software and IT, at employers that have had H-1B
-petitions approved by USCIS in the last five fiscal years. Tech internships and entry-level tech
+Open internships in the United States outside software and IT, at employers USCIS approved
+H-1B petitions for between fiscal years 2019 and 2023. Tech internships and entry-level tech
 jobs are in the [main list](README.md).
 
 **Updated {day}** · {n_other} internships
@@ -309,7 +313,7 @@ jobs are in the [main list](README.md).
 
 ---
 
-Maintained by [JobsJobsJobs]({site}/?{tag}). Sponsor history comes from USCIS H-1B employer data.
+Maintained by [JobsJobsJobs]({site}/?{tag}). Sponsor history comes from the USCIS H-1B Employer Data Hub files for fiscal years 2019 to 2023.
 """
 
 
