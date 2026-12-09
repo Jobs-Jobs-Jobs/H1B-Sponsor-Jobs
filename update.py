@@ -27,7 +27,7 @@ INTERN = re.compile(r"\b(intern|interns|internship|internships|co-?op|apprentice
 GRAD = re.compile(r"\b(new ?grad\w*|20\d\d grads?|(university|college|recent) grad\w*|graduate (program|scheme|engineer|developer|analyst|rotational)|early[- ]career|entry[- ]level|campus hire)\b", re.I)
 TOO_SENIOR = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|head of|vp|vice president|architect|ii|iii|iv|[2-5])\b", re.I)
 INTERN_STAFF = re.compile(r"\b(program|programme|coordinator|recruit\w*|manager|director|supervisor)\b", re.I)
-SKIP_COMPANIES = {"jobgether", "confidential"}
+SKIP_COMPANIES = {"jobgether", "confidential", "jobs for humanity"}
 SKIP_SOURCES = {"himalayas"}  # listings copied from other job boards, not the employer's own site
 TECH_FIELDS = {
     "software_engineering", "backend", "frontend", "fullstack", "mobile", "embedded", "devops", "sre",
@@ -220,6 +220,8 @@ def table(rows, with_field):
     for row in rows:
         job = row["job"]
         company = clean(job["company"])
+        if re.fullmatch(r"[a-z]+\d*", company):                          # a careers-site id used as the name
+            company = re.sub(r"\d+$", "", company).capitalize()
         shown = "↳" if company == last else f"**{company}**"
         last = company
         ours = f"{SITE}/jobs/{job['public_slug']}?{TAG}"
@@ -287,6 +289,7 @@ Roles marked junior or new-grad that ask for two years of experience or less.
 ## More
 
 - [Internships in other fields](INTERNSHIPS-OTHER-FIELDS.md): engineering, finance, marketing, operations and more ({n_other}).
+- [Internships, co-ops and new-grad tech jobs in Canada](https://github.com/Jobs-Jobs-Jobs/Canada-Internships-New-Grad), the same list for Canada.
 - [Every open job at H-1B sponsors]({site}/collections/us-h1b-sponsor?{tag}), searchable by title, place and field.
 
 ---
