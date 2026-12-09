@@ -316,7 +316,7 @@ def main():
     if len(tech) < 20 or len(grad) < 20:
         sys.exit(f"too few rows (tech {len(tech)}, entry-level {len(grad)}); keeping yesterday's list")
     values = dict(day=now.strftime("%B %-d, %Y"), n_tech=len(tech), n_grad=len(grad), n_other=len(other),
-                  tech=table(tech, True), grad=table(grad, True), other=table(other, True),
+                  tech=table(tech, False), grad=table(grad, False), other=table(other, True),
                   tag=TAG, site=SITE, max_age=MAX_AGE_DAYS)
     with open("README.md", "w", encoding="utf-8") as fh:
         fh.write(INTRO.format(**values))
