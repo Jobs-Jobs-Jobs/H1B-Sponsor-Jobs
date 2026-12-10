@@ -28,6 +28,13 @@ GRAD = re.compile(r"\b(new ?grad\w*|20\d\d grads?|(university|college|recent) gr
 TOO_SENIOR = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|head of|vp|vice president|architect|ii|iii|iv|[2-5])\b", re.I)
 INTERN_STAFF = re.compile(r"\b(program|programme|coordinator|recruit\w*|manager|director|supervisor)\b", re.I)
 SKIP_COMPANIES = {"jobgether", "confidential", "jobs for humanity"}
+# Staffing and "training and placement" firms: career offices warn international students about OPT
+# placement programs, so they don't belong on a list we ask those offices to share (war room, 2026-12-10).
+PLACEMENT_TITLE = re.compile(r"training\s*(and|&)\s*placement|placement (opportunit|program)|\b(opt|cpt)\b|"
+                             r"\bbench\b", re.I)
+PLACEMENT_COMPANY = re.compile(r"infotech|infotek|staffing|talent network|integrated resources|\bit excel\b|"
+                               r"kgs technology|horizon technologies|\bsa technologies\b|atria group|ettain|"
+                               r"miracle software|q analysts|i-link solutions|m&s consulting|paradigm infotech", re.I)
 SKIP_SOURCES = {"himalayas"}  # listings copied from other job boards, not the employer's own site
 TECH_FIELDS = {
     "software_engineering", "backend", "frontend", "fullstack", "mobile", "embedded", "devops", "sre",
@@ -165,6 +172,8 @@ def field(job):
 
 def usable(job, now):
     if (job.get("company") or "").strip().lower() in SKIP_COMPANIES or job.get("source") in SKIP_SOURCES:
+        return False
+    if PLACEMENT_TITLE.search(job.get("title") or "") or PLACEMENT_COMPANY.search(job.get("company") or ""):
         return False
     if job.get("closed_at") or not job.get("public_slug") or not job.get("title"):
         return False
