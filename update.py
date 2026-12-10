@@ -252,8 +252,47 @@ def table(rows, with_field):
     return "\n".join(out)
 
 
+# Owner 2026-12-10: a list of H-1B sponsors must not show a job whose own posting says it will not sponsor
+# (iCapital's intern posting did). The search returns only the first 960 characters of a description, and the
+# sponsorship line is usually near the end, so the full posting is read for each job that is kept.
+NO_SPONSOR = re.compile(
+    r"(unable|not able|cannot|can't|can not|will not|won't|does not|doesn't|do not|don't|is not able|are not able)"
+    r"( to)?( currently)?( offer| provide| support)?( any)?( type of)?( employment[- ]based)?( immigration| visa| work visa)?"
+    r" sponsor"
+    r"|no (visa |immigration )?sponsorship"
+    r"|sponsorship (is not|isn't|will not be|won't be) (available|provided|offered)"
+    r"|without (the need for |requiring )?(current or future |future |any )?(visa |immigration |employer )?sponsorship"
+    r"|not (eligible|available) for (visa |immigration )?sponsorship"
+    r"|must be an? (u\.?s\.?|united states) citizen|(u\.?s\.?|united states) citizenship (is )?required"
+    r"|citizenship required: *yes",
+    re.I,
+)
+
+
+def full_description(slug):
+    req = urllib.request.Request(f"{SITE}/api/v1/jobs/{slug}", headers={"User-Agent": "Mozilla/5.0 (job list updater)"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return (json.load(resp).get("data") or {}).get("description") or ""
+        except Exception as err:  # noqa: BLE001
+            print(f"description retry {attempt + 1} {slug}: {err}", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+    return None
+
+
+def says_no_sponsorship(job):
+    if ((job.get("enrichment") or {}).get("visa_sponsorship")) is False:
+        return True
+    text = full_description(job["public_slug"])
+    if text is None:
+        text = job.get("description") or ""  # the posting could not be read: judge the part the search gave
+    time.sleep(0.1)
+    return bool(NO_SPONSOR.search(re.sub(r"<[^>]+>", " ", text)))
+
+
 def collect(now):
-    seen, interns, grads = set(), [], []
+    seen, interns, grads, dropped = set(), [], [], []
     slices = [
         dict(SPONSORS, employment_type="internship", is_tech="tech"),
         dict(SPONSORS, employment_type="internship", is_tech="non_tech"),
@@ -268,11 +307,15 @@ def collect(now):
             if job["public_slug"] in seen or not usable(job, now):
                 continue
             seen.add(job["public_slug"])
+            if says_no_sponsorship(job):
+                dropped.append(job["public_slug"])
+                continue
             if is_internship(job):
                 interns.append(job)
             elif is_tech(job) and is_new_grad(job) and (
                     params.get("seniority") == "junior" or GRAD.search(job["title"])):
                 grads.append(job)
+    print(f"left out, posting says no sponsorship: {len(dropped)}", file=sys.stderr)
     tech = [j for j in interns if is_tech(j)]
     other = [j for j in interns if not is_tech(j)]
     return merge(tech, now), merge(grads, now), merge(other, now)
