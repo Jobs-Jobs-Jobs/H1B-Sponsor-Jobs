@@ -34,7 +34,11 @@ PLACEMENT_TITLE = re.compile(r"training\s*(and|&)\s*placement|placement (opportu
                              r"\bbench\b", re.I)
 PLACEMENT_COMPANY = re.compile(r"infotech|infotek|staffing|talent network|integrated resources|\bit excel\b|"
                                r"kgs technology|horizon technologies|\bsa technologies\b|atria group|ettain|"
-                               r"miracle software|q analysts|i-link solutions|m&s consulting|paradigm infotech", re.I)
+                               r"miracle software|q analysts|i-link solutions|m&s consulting|paradigm infotech|mthree|collabera|"
+                               r"system canada technologies", re.I)
+# Not tech jobs, whatever the tag says; and places outside the list's country that look like local ones.
+NOT_TECH_TITLE = re.compile(r"\b(cashier|clerk|checkout|grocery|clinic|store associate|merchandis\w*)\b", re.I)
+WRONG_PLACE = re.compile(r"\b(Monterrey|Guadalajara|Ciudad de|Bogot|Bangalore|Bengaluru|Hyderabad|Manila)\b", re.I)
 SKIP_SOURCES = {"himalayas"}  # listings copied from other job boards, not the employer's own site
 TECH_FIELDS = {
     "software_engineering", "backend", "frontend", "fullstack", "mobile", "embedded", "devops", "sre",
@@ -181,6 +185,13 @@ def usable(job, now):
         return False
     if (job.get("reality") or {}).get("fake_freshness"):
         return False
+    title = job.get("title") or ""
+    if NOT_TECH_TITLE.search(title) or WRONG_PLACE.search(job.get("location") or ""):
+        return False
+    years = [int(y) for y in re.findall(r"\b(20\d\d)\b", title)]
+    if years and (max(years) < now.year or (max(years) == now.year and now.month >= 9
+                                            and re.search(r"\b(spring|summer)\b", title, re.I))):
+        return False  # a season that has already started or passed
     return age_days(job, now) <= MAX_AGE_DAYS
 
 
