@@ -338,7 +338,9 @@ career sites.
   matches its careers site, so some large sponsors that file under a different legal name are
   missing.
 - **Apply** opens the posting on the employer's own site. **Auto-apply** opens the same job on
-  [JobsJobsJobs](https://jobsjobsjobs.app/?{tag}), which can fill in the employer's form for you.
+  [JobsJobsJobs](https://jobsjobsjobs.app/?{tag}), which can fill in the employer's form for you. Auto-apply is free.
+- **Interview coming up?** Sign up with [code GITHUB](https://jobsjobsjobs.app/?code=GITHUB&{tag}) for 500 free credits,
+  about 30 minutes of live help during an interview.
 - **Age** is how long ago the posting was first seen. Rows are newest first, and postings older
   than {max_age} days are dropped.
 - Found a closed or mislabeled job? [Open an issue](../../issues/new) and it gets fixed at the source.
